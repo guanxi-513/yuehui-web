@@ -310,9 +310,158 @@ btnConfirmTime.addEventListener("click", () => {
     }, 150);
 });
 
+/* ================================================================
+ * 通用拖拽引擎（手指按住拖动 / 松手弹性回弹）
+ * 适用：所有装饰表情 + 所有按钮
+ * 修复点（针对"刷新第一下能拖/后面就拖不动/按住没反应"）：
+ *   1) pointerdown 时直接置 el.style.animation = 'none'，
+ *      防止 CSS @keyframes 的 transform 覆盖我们的 inline translate
+ *      （之前只 animation-play-state:paused，关键帧 transform 仍在并抢优先级）
+ *   2) html + body 双元素加 global-dragging（overflow:hidden + touch-action:none），
+ *      pointermove 改为 passive:false + 真拖拽时 preventDefault，
+ *      防止浏览器把拖拽手势判定成页面滚动，触发 pointercancel 中断。
+ *   3) pointerdown 时读取当前 computed transform 写入 inline，
+ *      解决"回弹期间再次按下会瞬移跳变"的问题；
+ *      增加 window/全局级 pointerup pointercancel 兜底 cleanup，
+ *      防止 setPointerCapture 在微信/部分安卓浏览器丢事件导致拖拽态残留。
+ * ================================================================ */
+const DRAG_CLICK_THRESHOLD = 5; // 移动多少像素才算"真拖拽"，不触发点击
+
+function makeDraggable(el) {
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+    let moved = false;
+    let pointerId = null;
+
+    // 保存原始 inline animation 值，松手时恢复
+    let savedInlineAnim = "";
+
+    /* ---------- 统一清理（幂等） ---------- */
+    function cleanup(endReason) {
+        if (!dragging && endReason !== "windowFallback") return;
+        // 如果还是 dragging 状态，按 endDrag 流程走
+        if (dragging) endDrag({ _fallback: true });
+    }
+
+    /* ---------- 结束拖拽 / 回弹 / 恢复动画 ---------- */
+    function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+
+        try { if (pointerId != null) el.releasePointerCapture(pointerId); } catch (_) {}
+        pointerId = null;
+
+        el.classList.remove("is-dragging");
+        document.body.classList.remove("global-dragging");
+        document.documentElement.classList.remove("global-dragging");
+
+        // 恢复 CSS 动画（从 pointerdown 时禁用状态回来）
+        // 注意：先恢复 transform 空字符串触发回弹 transition，
+        //       再恢复 animation，让"回弹"和"浮动动画"错开一点节奏不打架
+        if (moved) {
+            el.style.transform = "";         // ① 先触发弹性回弹（0.55s）
+            el.__suppressNextClick = true;   // ② 吞掉紧接着的 click
+            // ③ 动画稍后恢复，避免 transform 过渡期间被 keyframes 盖
+            setTimeout(() => { el.style.animation = savedInlineAnim; }, 50);
+        } else {
+            // 没怎么动，当作点击：把 transform 和 animation 一起还原
+            el.style.transform = "";
+            el.style.animation = savedInlineAnim;
+        }
+        savedInlineAnim = "";
+
+        // 兜底清理：无论任何路径都移除 window 级监听
+        window.removeEventListener("pointerup", cleanup);
+        window.removeEventListener("pointercancel", cleanup);
+    }
+
+    /* ---------- 按下 ---------- */
+    el.addEventListener("pointerdown", (e) => {
+        if (el.disabled) return;
+
+        // ---- 修复 3：打断正在进行的回弹 transition，把当前视觉位置"钉住" ----
+        const computed = window.getComputedStyle(el).transform;
+        if (computed && computed !== "none") {
+            el.style.transform = computed;
+            // 强制 reflow 一下，确保 transition 真正打断
+            void el.offsetWidth;
+        }
+
+        // ---- 修复 1：直接清空元素 animation 属性（关键帧 transform 就彻底消失了）----
+        savedInlineAnim = el.style.animation || "";
+        el.style.animation = "none";
+
+        pointerId = e.pointerId;
+        try { el.setPointerCapture(pointerId); } catch (_) {}
+
+        startX = e.clientX;
+        startY = e.clientY;
+        dragging = true;
+        moved = false;
+
+        el.classList.add("is-dragging");
+        // ---- 修复 2：html + body 双锁 ----
+        document.body.classList.add("global-dragging");
+        document.documentElement.classList.add("global-dragging");
+
+        // ---- 兜底：window 级事件（防止 capture 丢失时 endDrag 不触发）----
+        window.addEventListener("pointerup", cleanup, { once: true });
+        window.addEventListener("pointercancel", cleanup, { once: true });
+    }, { passive: false });
+
+    /* ---------- 拖动 ---- passive:false 允许 preventDefault ---------- */
+    el.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        // 超过阈值 → 真拖拽
+        if (!moved && (Math.abs(dx) >= DRAG_CLICK_THRESHOLD || Math.abs(dy) >= DRAG_CLICK_THRESHOLD)) {
+            moved = true;
+        }
+
+        // ---- 修复 2：真拖拽时明确告诉浏览器：不要做滚动！----
+        if (moved && e.cancelable) {
+            try { e.preventDefault(); } catch (_) {}
+        }
+
+        el.style.transform = `translate(${dx}px, ${dy}px)`;
+    }, { passive: false });
+
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+    el.addEventListener("lostpointercapture", endDrag);
+
+    // ----- 捕获阶段吞掉被判定为"拖拽松手"的 click -----
+    el.addEventListener("click", (e) => {
+        if (el.__suppressNextClick) {
+            el.__suppressNextClick = false;
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            return false;
+        }
+    }, true); // capture = true：最先执行，确保挡掉其他 click 监听器
+}
+
+/* ---------- 初始化所有可拖拽元素 ---------- */
+function initDraggables() {
+    const selector = [
+        ".cloud",
+        ".deco-burger", ".deco-fries", ".deco-heart-small",
+        ".sad-tear",
+        ".deco-item",
+        ".btn",
+        ".quick-btn"
+    ].join(",");
+    document.querySelectorAll(selector).forEach(makeDraggable);
+}
+
 /* ---------- 启动 ---------- */
 window.addEventListener("DOMContentLoaded", () => {
     // 默认首页：显示不同意按钮
     document.body.classList.add("show-refuse-btn");
     initFallingHearts();
+    initDraggables();
 });

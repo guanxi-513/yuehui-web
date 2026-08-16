@@ -26,6 +26,89 @@ body {
     align-items: center;
 }
 
+/* ========== 拖拽交互统一规则（装饰表情 + 按钮都适用） ========== */
+/* 可拖拽元素：松手后弹性回弹到原位 */
+.cloud,
+.deco-burger, .deco-fries, .deco-heart-small,
+.sad-tear,
+.deco-item,
+.btn,
+.quick-btn {
+    /* 允许触屏点按，不被浏览器默认手势（长按选中文本/图片菜单）干扰 */
+    touch-action: none;
+    /* 抬手后 0.55s 弹性回弹到 translate(0,0) */
+    transition:
+        transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.15s ease,
+        top 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        right 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        opacity 0.3s ease;
+    will-change: transform;
+    cursor: grab;
+}
+
+/* 按钮:active 缩放动画优先级更高，继续保留 0.15s 手感 */
+.btn:active, .quick-btn:active {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* 拖拽中：完全跟手，不做过渡；改光标为抓住；暂停自身浮动/弹跳动画 */
+.cloud.is-dragging,
+.deco-burger.is-dragging, .deco-fries.is-dragging, .deco-heart-small.is-dragging,
+.sad-tear.is-dragging,
+.deco-item.is-dragging,
+.btn.is-dragging,
+.quick-btn.is-dragging {
+    transition: none !important;
+    animation-play-state: paused !important;
+    cursor: grabbing;
+    z-index: 1000; /* 拖拽中浮到最上层 */
+}
+
+/* 全局拖拽中：html + body 双锁，彻底禁用页面滚动与浏览器手势（Android/微信兼容） */
+html.global-dragging,
+body.global-dragging {
+    overflow: hidden !important;
+    touch-action: none !important;
+    -webkit-user-drag: none;
+}
+
+/* ========== 修复：装饰表情 z-index 低于 card 被遮挡 → 拖不了 ========== */
+.cloud,
+.deco-burger, .deco-fries, .deco-heart-small,
+.sad-tear {
+    /* card 是 z-index:10，这里提到 20，浮在卡片之上可点可拖 */
+    z-index: 20;
+}
+/* 装饰行内的小表情：先建定位上下文 + 提高层级 */
+.deco-item {
+    position: relative;
+    z-index: 20;
+    display: inline-block;
+}
+
+/* ========== 触屏命中区域扩大（emoji 太小手指按不住） ==========
+   用 ::before 伪元素在本体四周向外扩 16px 做透明命中框，
+   不影响本体的 top/left 绝对定位，也不与拖拽 transform 冲突。 */
+.cloud::before,
+.deco-burger::before, .deco-fries::before, .deco-heart-small::before,
+.sad-tear::before,
+.deco-item::before {
+    content: "";
+    position: absolute;
+    top: -16px;
+    left: -16px;
+    right: -16px;
+    bottom: -16px;
+    /* 不画任何东西，纯命中区域 */
+    background: transparent;
+}
+
 /* ========== 爱心飘落动画 ========== */
 #hearts-container {
     position: fixed;
