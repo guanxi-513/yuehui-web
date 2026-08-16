@@ -341,7 +341,11 @@ btnRefuse.addEventListener("click", () => {
     setTimeout(() => { if (!refuseHint.textContent.includes("再点")) {} }, 3000);
 });
 
-/* ---------- 确认按钮 → 提交 + 弹成功提示 ---------- */
+/* ---------- 确认按钮 → 提交 + 弹成功通知 ---------- */
+const successModal  = document.getElementById("success-modal");
+const successDesc   = document.getElementById("success-desc");
+const successClose  = document.getElementById("success-close");
+
 btnConfirm.addEventListener("click", async () => {
     if (selectedDateItems.length === 0 || !selectedTime) return;
 
@@ -350,11 +354,18 @@ btnConfirm.addEventListener("click", async () => {
 
     await sendAccept();
 
-    btnConfirm.textContent = "收到啦！出发💕";
-    setTimeout(() => {
-        btnConfirm.textContent = "确定就选这些！🎀";
-        btnConfirm.disabled = false;
-    }, 1500);
+    // 弹出成功通知，显示选了哪些项目 + 什么时间
+    const itemsText = selectedDateItems.map(s => s.split("｜")[1]).join("、");
+    successDesc.innerHTML = `已帮你记下啦~<br>🎀 约会项目：${itemsText}<br>🕐 约会时间：${selectedTime}`;
+    successModal.classList.add("show");
+
+    btnConfirm.textContent = "确定就选这些！🎀";
+    btnConfirm.disabled = false;
+});
+
+// 关闭弹窗
+successClose.addEventListener("click", () => {
+    successModal.classList.remove("show");
 });
 
 /* ---------- 不同意按钮：全屏随机瞬移 ---------- */
