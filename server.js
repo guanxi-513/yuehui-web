@@ -42,10 +42,12 @@ function now() {
 
 /* ---------- 保存记录到 txt 文件 ---------- */
 function saveRecord(record) {
+    const isAccept = record.status === "accept";
     const line =
         "----------------------------------------\n" +
         `[服务器接收时间] ${now()}\n` +
-        `  结果:      ${record.status === "accept" ? "✅ 同意赴约" : "❌ 拒绝 (累计5次不同意)"}\n` +
+        `  结果:      ${isAccept ? "✅ 同意赴约" : "❌ 拒绝 (累计5次不同意)"}\n` +
+        `  约会项目:  ${record.dateType || "(空 - 拒绝)"}\n` +
         `  选择时间:  ${record.selectTime || "(空 - 拒绝)"}\n` +
         `  浏览器时间: ${record.visitTime}\n`;
 
@@ -114,13 +116,15 @@ const server = http.createServer(async (req, res) => {
             const body = await readBody(req);
 
             // 1. 控制台漂亮地打印
-            console.log("\n🍔 💕 ============== 新的访客记录 ============== 💕 🍟");
-            console.log(`⏰ 服务器接收时间: ${now()}`);
-            console.log(`📌 结果:           ${body.status === "accept"
+            console.log("\n💌 💕 ============== 新的访客记录 ============== 💕 💌");
+            console.log(`⏰ 服务器接收时间:  ${now()}`);
+            const accept = body.status === "accept";
+            console.log(`📌 结果:            ${accept
                 ? "✅ 宝贝同意赴约啦！！"
                 : "❌ 被宝贝拒绝 5 次 T_T"}`);
-            console.log(`🕐 选择的汉堡时间: ${body.selectTime || "(空 - 拒绝)"}`);
-            console.log(`📱 浏览器本地时间: ${body.visitTime}`);
+            console.log(`🎀 选择的约会项目:  ${body.dateType || "(空 - 拒绝)"}`);
+            console.log(`🕐 选择的时间:      ${body.selectTime || "(空 - 拒绝)"}`);
+            console.log(`📱 浏览器本地时间:  ${body.visitTime}`);
             console.log("========================================================\n");
 
             // 2. 保存到本地 txt

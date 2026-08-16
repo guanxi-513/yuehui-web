@@ -569,3 +569,127 @@ body:not(.show-refuse-btn) .btn-refuse {
         z-index: 9999;
     }
 }
+
+/* ================================================================
+ * 新增：多品类约会项目选择页样式
+ * ================================================================ */
+
+/* 更高的卡片（放下三大品类 + 时间选择 + 确认按钮） */
+.card-tall {
+    max-height: none;
+}
+
+/* ---------- 每个品类板块 ---------- */
+.category-section {
+    margin-top: 22px;
+}
+.category-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FFE3EC 0%, #FFF4D6 100%);
+    box-shadow: 0 3px 8px rgba(255, 182, 193, 0.25);
+}
+.category-header .cat-emoji {
+    font-size: 22px;
+}
+.category-header .cat-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #D6406F;
+    letter-spacing: 0.5px;
+}
+
+/* ---------- 项目卡片 2 列网格 ---------- */
+.item-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+.item-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 14px 8px;
+    background: linear-gradient(135deg, #FFFFFF 0%, #FFF5F8 100%);
+    border: 3px solid #FFE0EA;
+    border-radius: 20px;
+    box-shadow: 0 4px 0 #FFE0EA,
+                0 6px 12px rgba(255, 182, 193, 0.2);
+    transition: transform 0.15s ease, box-shadow 0.15s ease,
+                background 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+    text-align: center;
+    touch-action: manipulation;
+}
+.item-card .item-emoji {
+    font-size: 28px;
+    line-height: 1;
+}
+.item-card .item-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #7A5C6E;
+    line-height: 1.25;
+    word-break: break-all;
+}
+.item-card:active {
+    transform: translateY(3px) scale(0.96);
+    box-shadow: 0 1px 0 #FFE0EA,
+                0 3px 8px rgba(255, 182, 193, 0.2);
+}
+/* 选中态：粉色高亮 + 小对勾 */
+.item-card.selected {
+    background: linear-gradient(135deg, #FFE3EC 0%, #FFD1DC 100%);
+    border-color: #FF6B9D;
+    box-shadow: 0 4px 0 #FF6B9D,
+                0 8px 18px rgba(255, 107, 157, 0.35);
+    position: relative;
+}
+.item-card.selected .item-name {
+    color: #D6406F;
+}
+.item-card.selected::after {
+    content: "💗";
+    position: absolute;
+    top: -10px;
+    right: -6px;
+    font-size: 18px;
+    animation: bounce 0.8s ease infinite;
+}
+
+/* ---------- 分隔线 ---------- */
+.divider-line {
+    margin: 24px 0 4px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent 0%, #FFD1DC 20%, #FFD1DC 80%, transparent 100%);
+}
+
+/* ---------- 时间面板：选中项目后才显示 ---------- */
+.time-panel.hidden {
+    display: none;
+}
+.time-panel:not(.hidden) {
+    animation: fadeSlideUp 0.35s ease both;
+}
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 确认按钮禁用态：比默认 disabled 更明显一点（粉色系灰掉）---------- */
+.btn-confirm.btn-confirm-disabled {
+    opacity: 0.5;
+    filter: grayscale(0.3);
+    cursor: not-allowed;
+    pointer-events: none;
+    background: linear-gradient(135deg, #E8E8E8 0%, #DADADA 100%);
+    color: #999;
+    box-shadow: 0 5px 0 #BEBEBE, 0 8px 16px rgba(190, 190, 190, 0.3);
+}

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>宝贝！一起去吃汉堡王呀🍔</title>
+    <title>宝贝！要不要和我出门约会呀💌</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,18 +15,19 @@
     <section id="page-home" class="page active">
         <div class="cloud cloud-1">☁️</div>
         <div class="cloud cloud-2">☁️</div>
-        <div class="deco-burger">🍔</div>
-        <div class="deco-fries">🍟</div>
+        <div class="deco-burger">🍿</div>   <!-- 电影/零食 -->
+        <div class="deco-fries">🍲</div>     <!-- 火锅 -->
         <div class="deco-heart-small">💖</div>
 
         <div class="card">
-            <h1 class="title">宝贝！要不要和我<br>一起去吃汉堡王呀🍔</h1>
-            <p class="subtitle">专属甜甜的汉堡约会~</p>
+            <h1 class="title">宝贝！要不要和我<br>出门约会呀💌</h1>
+            <p class="subtitle">挑选喜欢的约会方式一起出发～</p>
 
             <div class="deco-row">
                 <span class="deco-item">❤️</span>
-                <span class="deco-item">🍔</span>
-                <span class="deco-item">🍟</span>
+                <span class="deco-item">🍲</span>
+                <span class="deco-item">🎬</span>
+                <span class="deco-item">🧋</span>
                 <span class="deco-item">❤️</span>
             </div>
 
@@ -39,37 +40,45 @@
         </div>
     </section>
 
-    <!-- ===================== 页面2：时间选择 ===================== -->
-    <section id="page-time" class="page">
+    <!-- ===================== 页面2：约会项目选择 ===================== -->
+    <section id="page-choose" class="page">
         <div class="cloud cloud-1">☁️</div>
         <div class="cloud cloud-3">☁️</div>
 
-        <div class="card">
-            <h2 class="title-sm">太开心啦！🥰<br>宝贝选一个想吃汉堡的时间吧</h2>
+        <div class="card card-tall">
+            <h2 class="title-sm">太棒啦🥳<br>选一个你想要的约会项目！</h2>
 
-            <div class="time-section">
-                <p class="section-label">✨ 快捷选择 ✨</p>
-                <div class="quick-options">
-                    <button class="quick-btn" data-time="今天傍晚 18:00">🌇 今天傍晚</button>
-                    <button class="quick-btn" data-time="明天中午 12:00">☀️ 明天中午</button>
-                    <button class="quick-btn" data-time="周末午后 14:00">🌈 周末午后</button>
+            <!-- ============ 约会品类卡片（由 JS 从 DATE_CATEGORIES 数组动态渲染） ============ -->
+            <div id="category-container"></div>
+
+            <!-- ============ 选中项目后才显示：时间选择 ============ -->
+            <div id="time-panel" class="time-panel hidden">
+                <div class="divider-line"></div>
+
+                <div class="time-section">
+                    <p class="section-label">✨ 选好啦~再挑个时间 ✨</p>
+                    <div class="quick-options">
+                        <button class="quick-btn" data-time="今天傍晚 18:00">🌇 今天傍晚</button>
+                        <button class="quick-btn" data-time="明天中午 12:00">☀️ 明天中午</button>
+                        <button class="quick-btn" data-time="周末午后 14:00">🌈 周末午后</button>
+                    </div>
+                </div>
+
+                <div class="time-section">
+                    <p class="section-label">📅 或者自己选时间</p>
+                    <div class="custom-time">
+                        <input type="date" id="date-picker" class="time-input">
+                        <input type="time" id="time-picker" class="time-input">
+                    </div>
+                </div>
+
+                <div class="selected-display">
+                    <span class="selected-label">已选时间：</span>
+                    <span id="selected-time" class="selected-value">还没选呢~</span>
                 </div>
             </div>
 
-            <div class="time-section">
-                <p class="section-label">📅 自己选时间</p>
-                <div class="custom-time">
-                    <input type="date" id="date-picker" class="time-input">
-                    <input type="time" id="time-picker" class="time-input">
-                </div>
-            </div>
-
-            <div class="selected-display">
-                <span class="selected-label">已选时间：</span>
-                <span id="selected-time" class="selected-value">还没选呢~</span>
-            </div>
-
-            <button id="btn-confirm-time" class="btn btn-confirm">就这个时间！出发吃汉堡🍟</button>
+            <button id="btn-confirm-time" class="btn btn-confirm btn-confirm-disabled" disabled>确定就选这个！🎀</button>
         </div>
     </section>
 
@@ -81,7 +90,7 @@
         <div class="card">
             <div class="sad-face">😥</div>
             <h2 class="title-sm">呜呜呜被宝贝拒绝啦</h2>
-            <p class="subtitle">下次再约哦~我等你！</p>
+            <p class="subtitle">下次再发起约会邀请！</p>
             <div class="deco-row">
                 <span class="deco-item">🥺</span>
                 <span class="deco-item">💔</span>
