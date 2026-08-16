@@ -1,0 +1,17 @@
+{
+  "name": "couple-burger-invitation",
+  "version": "1.0.0",
+  "description": "软萌Q版卡通风格情侣邀约网页 - 汉堡约会",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "couple",
+    "invitation",
+    "burger",
+    "love"
+  ],
+  "author": "You",
+  "license": "MIT"
+}

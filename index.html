@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>宝贝！一起去吃汉堡王呀🍔</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 爱心飘落动画容器 -->
+    <div id="hearts-container"></div>
+
+    <!-- ===================== 页面1：首页 ===================== -->
+    <section id="page-home" class="page active">
+        <div class="cloud cloud-1">☁️</div>
+        <div class="cloud cloud-2">☁️</div>
+        <div class="deco-burger">🍔</div>
+        <div class="deco-fries">🍟</div>
+        <div class="deco-heart-small">💖</div>
+
+        <div class="card">
+            <h1 class="title">宝贝！要不要和我<br>一起去吃汉堡王呀🍔</h1>
+            <p class="subtitle">专属甜甜的汉堡约会~</p>
+
+            <div class="deco-row">
+                <span class="deco-item">❤️</span>
+                <span class="deco-item">🍔</span>
+                <span class="deco-item">🍟</span>
+                <span class="deco-item">❤️</span>
+            </div>
+
+            <div class="btn-wrap">
+                <button id="btn-agree" class="btn btn-agree">同意 💗</button>
+                <button id="btn-refuse" class="btn btn-refuse">不同意 😝</button>
+            </div>
+
+            <p class="hint-tip" id="refuse-hint"></p>
+        </div>
+    </section>
+
+    <!-- ===================== 页面2：时间选择 ===================== -->
+    <section id="page-time" class="page">
+        <div class="cloud cloud-1">☁️</div>
+        <div class="cloud cloud-3">☁️</div>
+
+        <div class="card">
+            <h2 class="title-sm">太开心啦！🥰<br>宝贝选一个想吃汉堡的时间吧</h2>
+
+            <div class="time-section">
+                <p class="section-label">✨ 快捷选择 ✨</p>
+                <div class="quick-options">
+                    <button class="quick-btn" data-time="今天傍晚 18:00">🌇 今天傍晚</button>
+                    <button class="quick-btn" data-time="明天中午 12:00">☀️ 明天中午</button>
+                    <button class="quick-btn" data-time="周末午后 14:00">🌈 周末午后</button>
+                </div>
+            </div>
+
+            <div class="time-section">
+                <p class="section-label">📅 自己选时间</p>
+                <div class="custom-time">
+                    <input type="date" id="date-picker" class="time-input">
+                    <input type="time" id="time-picker" class="time-input">
+                </div>
+            </div>
+
+            <div class="selected-display">
+                <span class="selected-label">已选时间：</span>
+                <span id="selected-time" class="selected-value">还没选呢~</span>
+            </div>
+
+            <button id="btn-confirm-time" class="btn btn-confirm">就这个时间！出发吃汉堡🍟</button>
+        </div>
+    </section>
+
+    <!-- ===================== 页面3：拒绝 ===================== -->
+    <section id="page-refuse" class="page">
+        <div class="cloud cloud-2">☁️</div>
+        <div class="sad-tear">💧</div>
+
+        <div class="card">
+            <div class="sad-face">😥</div>
+            <h2 class="title-sm">呜呜呜被宝贝拒绝啦</h2>
+            <p class="subtitle">下次再约哦~我等你！</p>
+            <div class="deco-row">
+                <span class="deco-item">🥺</span>
+                <span class="deco-item">💔</span>
+                <span class="deco-item">🥺</span>
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>
