@@ -583,6 +583,10 @@ body:not(.show-refuse-btn) .btn-refuse {
 .category-section {
     margin-top: 22px;
 }
+/* 序号计数器重置（多选时给选中卡片右上角显示 1/2/3...） */
+#category-container {
+    counter-reset: itemOrder;
+}
 .category-header {
     display: flex;
     align-items: center;
@@ -601,6 +605,16 @@ body:not(.show-refuse-btn) .btn-refuse {
     font-weight: 700;
     color: #D6406F;
     letter-spacing: 0.5px;
+}
+
+/* ---------- 多选提示文字 ---------- */
+.multi-hint {
+    margin: 10px 0 4px;
+    text-align: center;
+    font-size: 13px;
+    color: #FF8FB3;
+    font-weight: 600;
+    line-height: 1.5;
 }
 
 /* ---------- 项目卡片 2 列网格 ---------- */
@@ -643,7 +657,7 @@ body:not(.show-refuse-btn) .btn-refuse {
     box-shadow: 0 1px 0 #FFE0EA,
                 0 3px 8px rgba(255, 182, 193, 0.2);
 }
-/* 选中态：粉色高亮 + 小对勾 */
+/* 选中态：粉色高亮 + 序号角标 */
 .item-card.selected {
     background: linear-gradient(135deg, #FFE3EC 0%, #FFD1DC 100%);
     border-color: #FF6B9D;
@@ -654,13 +668,25 @@ body:not(.show-refuse-btn) .btn-refuse {
 .item-card.selected .item-name {
     color: #D6406F;
 }
+/* 右上角序号角标（第几个选中的），由 JS 设置 --order 变量 */
 .item-card.selected::after {
-    content: "💗";
+    content: counter(itemOrder);
+    counter-increment: itemOrder;
     position: absolute;
     top: -10px;
     right: -6px;
-    font-size: 18px;
-    animation: bounce 0.8s ease infinite;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #FF6B9D 0%, #FF8FB3 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 26px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(255, 107, 157, 0.5);
+    animation: bounce 0.6s ease;
 }
 
 /* ---------- 分隔线 ---------- */

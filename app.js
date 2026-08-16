@@ -71,8 +71,8 @@ let refuseCount = 0;
 const MAX_REFUSE = 5;
 // 当前选中的时间
 let selectedTime = "";
-// 当前选中的约会项目（格式："板块名｜项目名"）
-let selectedDateItem = "";
+// 当前选中的约会项目数组（多选，每个格式："板块名｜项目名"）
+let selectedDateItems = [];
 
 /* ---------- 页面元素引用 ---------- */
 const pages = {
@@ -120,32 +120,40 @@ function renderCategoryCards() {
 }
 
 /* ================================================================
- * 选中一个约会项目卡片
+ * 选中/取消选中一个约会项目卡片（多选：可同时选多个，再点一次取消）
  * ================================================================ */
 function onSelectItem(card) {
-    // ① 清空其他卡片的选中态
-    categoryContainer.querySelectorAll(".item-card").forEach(c => c.classList.remove("selected"));
-    // ② 当前卡片选中
-    card.classList.add("selected");
-    // ③ 记录值：板块+项目名
-    const catName = card.dataset.category;
+    const catName  = card.dataset.category;
     const itemName = card.dataset.item;
-    selectedDateItem = `${catName}｜${itemName}`;
-    // ④ 显示时间选择面板
-    if (timePanel.classList.contains("hidden")) {
+    const value    = `${catName}｜${itemName}`;
+
+    // 切换选中态
+    const idx = selectedDateItems.indexOf(value);
+    if (idx === -1) {
+        // 选中：加进数组
+        selectedDateItems.push(value);
+        card.classList.add("selected");
+    } else {
+        // 已选中 → 取消
+        selectedDateItems.splice(idx, 1);
+        card.classList.remove("selected");
+    }
+
+    // 只要有 ≥1 个项目选中，就显示时间选择面板
+    if (selectedDateItems.length > 0 && timePanel.classList.contains("hidden")) {
         timePanel.classList.remove("hidden");
-        // 滚到时间面板附近，方便看到
         setTimeout(() => timePanel.scrollIntoView({ behavior: "smooth", block: "nearest" }), 120);
     }
-    // ⑤ 更新确认按钮可用态
+
+    // 更新确认按钮可用态
     refreshConfirmButton();
 }
 
 /* ================================================================
- * 确认按钮：必须「选了项目」+「选了时间」才能点
+ * 确认按钮：必须「至少选 1 个项目」+「选了时间」才能点
  * ================================================================ */
 function refreshConfirmButton() {
-    const ok = !!selectedDateItem && !!selectedTime;
+    const ok = selectedDateItems.length > 0 && !!selectedTime;
     if (ok) {
         btnConfirm.disabled = false;
         btnConfirm.classList.remove("btn-confirm-disabled");
@@ -239,7 +247,8 @@ async function submitResult(status, dateType = "", timeValue = "") {
 
 /* ---------- 发送同意 ---------- */
 function sendAccept() {
-    return submitResult("accept", selectedDateItem, selectedTime);
+    // 多个约会项目用「、」拼接成字符串提交
+    return submitResult("accept", selectedDateItems.join("、"), selectedTime);
 }
 
 /* ---------- 发送拒绝 ---------- */
@@ -288,13 +297,15 @@ timePicker.addEventListener("change", onCustomTimeChange);
 /* ---------- 同意按钮 → 跳到项目选择页 ---------- */
 btnAgree.addEventListener("click", () => {
     // 每次进入选择页都重置状态（避免上次选的残留）
-    selectedDateItem = "";
+    selectedDateItems = [];
     selectedTime = "";
     selectedTimeEl.textContent = "还没选呢~";
     quickBtns.forEach(b => b.classList.remove("selected"));
     datePicker.value = "";
     timePicker.value = "";
     timePanel.classList.add("hidden");
+    // 清掉所有卡片的选中态
+    categoryContainer.querySelectorAll(".item-card.selected").forEach(c => c.classList.remove("selected"));
     refreshConfirmButton();
 
     switchPage("choose");
@@ -332,7 +343,7 @@ btnRefuse.addEventListener("click", () => {
 
 /* ---------- 确认按钮 → 提交 + 弹成功提示 ---------- */
 btnConfirm.addEventListener("click", async () => {
-    if (!selectedDateItem || !selectedTime) return;
+    if (selectedDateItems.length === 0 || !selectedTime) return;
 
     btnConfirm.disabled = true;
     btnConfirm.textContent = "提交中…🎀";
@@ -341,9 +352,8 @@ btnConfirm.addEventListener("click", async () => {
 
     btnConfirm.textContent = "收到啦！出发💕";
     setTimeout(() => {
-        btnConfirm.textContent = "确定就选这个！🎀";
+        btnConfirm.textContent = "确定就选这些！🎀";
         btnConfirm.disabled = false;
-        // 不强制跳页，给女友看看选中项；如果想跳首页可以：switchPage("home");
     }, 1500);
 });
 
